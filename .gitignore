@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Secrets: copy backend/.env.example to backend/.env instead
+.env
+.env.*
+!.env.example
+
+# Uploaded property photos (user content, not source code)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Build output and logs
+dist/
+*.log
+npm-debug.log*
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

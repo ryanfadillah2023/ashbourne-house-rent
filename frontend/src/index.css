@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+/* Design tokens.
+   One accent: terracotta (roof-tile orange) on a neutral zinc base.
+   Radius rule: buttons and inputs are rounded-lg (8px), cards and photos are rounded-2xl (16px).
+
+   Themes: <html data-theme="dark|light"> is set before React loads (public/theme-init.js).
+   Tailwind v4 utilities read colours from CSS variables, so the light theme only swaps the
+   variables below; every bg-zinc-*, text-zinc-*, border-fg/* utility follows automatically. */
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-brand-50: #fdf4ef;
+  --color-brand-100: #fae5d9;
+  --color-brand-200: #f4c8b0;
+  --color-brand-300: #eca580;
+  --color-brand-400: #e3814f;
+  --color-brand-500: #d9652f;
+  --color-brand-600: #c1532a;
+  --color-brand-700: #9f4226;
+  --color-brand-800: #7f3725;
+  --color-brand-900: #672f22;
+  --color-brand-950: #381610;
+
+  /* "fg" = the colour of hairlines and hover tints: white on dark, ink on light. Use it with an
+     opacity (border-fg/10, hover:bg-fg/5) instead of border-white/10. */
+  --color-fg: #ffffff;
+
+  /* Muted text. Tailwind's zinc-500 (#71717a) only reaches 4.1:1 on zinc-950, below WCAG AA,
+     so it is lifted a little. */
+  --color-zinc-500: #8b8b94;
+
+  /* Status colours from the Okabe-Ito palette, which stays distinguishable for protanopia,
+     deuteranopia and tritanopia. Green/red is avoided on purpose. Every status also carries an
+     icon and a word, so colour is never the only signal. */
+  --color-ok: #7cc4f0; /* sky blue: available, booked, granted */
+  --color-warn: #f2c14e; /* amber: pending, waiting for approval */
+  --color-danger: #ff9a76; /* vermillion: destructive actions only */
+}
+
+:root {
+  color-scheme: dark;
+  --focus-ring: var(--color-brand-400);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Inverted neutral scale: 950 is the page, 50 is the strongest text. */
+  --color-zinc-950: #f6f6f7;
+  --color-zinc-900: #fdfdfd;
+  --color-zinc-800: #ececef;
+  --color-zinc-700: #dcdce1;
+  --color-zinc-600: #b9b9c1;
+  --color-zinc-500: #63636c; /* 5.6:1 on the page */
+  --color-zinc-400: #4f4f58; /* 7.6:1 */
+  --color-zinc-300: #3c3c44;
+  --color-zinc-200: #2a2a30;
+  --color-zinc-100: #1b1b20;
+  --color-zinc-50: #111114;
+  --color-fg: #18181b;
+
+  /* Light text tints of the accent are too pale on a light page; use the deep end instead. */
+  --color-brand-300: #8a3a22;
+  --color-brand-400: #9f4226; /* 7.0:1 on the page */
+
+  --color-ok: #0b5f8f;
+  --color-warn: #8a5a00;
+  --color-danger: #b3261e;
+
+  --focus-ring: var(--color-brand-600);
+}
+
+/* People who ask their OS for more contrast, or tick "High contrast" in the theme menu. */
+:root[data-contrast="more"] {
+  --color-zinc-400: #c4c4cc;
+  --color-zinc-500: #b0b0b8;
+  --color-ok: #a6dcff;
+  --color-warn: #ffd66e;
+}
+:root[data-contrast="more"][data-theme="light"] {
+  --color-zinc-400: #2a2a30;
+  --color-zinc-500: #3c3c44;
+  --color-zinc-700: #8f8f99;
+  --color-ok: #063f61;
+  --color-warn: #5c3c00;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-zinc-950 font-sans text-zinc-100 antialiased;
+  }
+
+  ::selection {
+    @apply bg-brand-600/40 text-zinc-50;
+  }
+
+  /* One visible focus style for keyboard users everywhere, including antd controls. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  [data-contrast="more"] .card,
+  [data-contrast="more"] .input,
+  [data-contrast="more"] .btn-outline {
+    border-color: color-mix(in oklab, var(--color-fg) 45%, transparent);
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-fg/[0.08] bg-zinc-900/80;
+  }
+
+  [data-theme="light"] .card {
+    box-shadow: 0 1px 2px rgb(24 24 27 / 0.05), 0 8px 24px -12px rgb(24 24 27 / 0.12);
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-zinc-300;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-fg/15 bg-zinc-900 px-3 py-2 text-sm text-zinc-100
+      placeholder:text-zinc-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-transparent bg-brand-600 px-4 py-2
+      text-sm font-semibold whitespace-nowrap text-white transition hover:bg-brand-700 active:translate-y-px
+      disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-fg/20 px-3 py-1.5 text-sm
+      font-medium whitespace-nowrap text-zinc-100 transition hover:border-fg/35 hover:bg-fg/5 active:translate-y-px
+      disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  /* Status-coloured action buttons: outlined, with the colour in the border and the label. */
+  .btn-ok,
+  .btn-warn,
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold
+      whitespace-nowrap transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-ok {
+    @apply border-ok/50 bg-ok/10 text-ok hover:bg-ok/20;
+  }
+  .btn-warn {
+    @apply border-warn/50 bg-warn/10 text-warn hover:bg-warn/20;
+  }
+  .btn-danger {
+    @apply border-danger/50 bg-danger/10 text-danger hover:bg-danger/20;
+  }
+
+  .link {
+    @apply text-brand-400 underline-offset-2 hover:text-brand-300 hover:underline;
+  }
+
+  /* Status pills and notice boxes. */
+  .status {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize;
+  }
+  .status-ok {
+    @apply border-ok/35 bg-ok/10 text-ok;
+  }
+  .status-warn {
+    @apply border-warn/35 bg-warn/10 text-warn;
+  }
+  .status-neutral {
+    @apply border-fg/15 bg-fg/5 text-zinc-300;
+  }
+
+  .notice {
+    @apply flex gap-2 rounded-lg border p-3 text-sm;
+  }
+
+  /* Amenity checkboxes in the owner's property form. The box shows a tick, not only a colour. */
+  .amenity-option {
+    @apply flex cursor-pointer items-center gap-2.5 rounded-lg border border-fg/15 px-3 py-2 text-sm text-zinc-300
+      transition select-none hover:border-fg/30;
+  }
+  .amenity-option.is-checked {
+    @apply border-brand-500 bg-brand-500/10 text-zinc-50;
+  }
+  .amenity-option:has(input:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .amenity-box {
+    @apply flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded border border-fg/40 text-white;
+  }
+  .amenity-option.is-checked .amenity-box {
+    @apply border-brand-600 bg-brand-600;
+  }
+
+  /* Amenity filter chips on the listing page (toggle buttons with aria-pressed). */
+  .amenity-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-fg/15 px-3 py-1 text-sm text-zinc-300
+      transition hover:border-fg/35 hover:text-zinc-100;
+  }
+  .amenity-chip.is-on {
+    @apply border-brand-500 bg-brand-500/15 font-medium text-zinc-50;
+  }
+
+  /* Read-only amenity labels on cards and in the property modal. */
+  .amenity-tag {
+    @apply rounded-md border border-fg/10 bg-fg/[0.04] px-2 py-0.5 text-xs text-zinc-300;
+  }
+}
+
+/* Windows High Contrast / forced colours: keep shapes visible when the browser drops colours. */
+@media (forced-colors: active) {
+  .status,
+  .amenity-tag,
+  .amenity-chip,
+  .amenity-option,
+  .card {
+    border-color: CanvasText;
+  }
+  .amenity-chip.is-on,
+  .amenity-option.is-checked {
+    border-width: 2px;
+  }
+}
+
+/* Entry reveal for landing content. Off for people who prefer reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: reveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Theme switches fade colours instead of flashing. */
+@media (prefers-reduced-motion: no-preference) {
+  :root.theme-fade,
+  :root.theme-fade * {
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease !important;
+  }
+}
